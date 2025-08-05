@@ -1,0 +1,47 @@
+Servicios cpp:
+
+CMakeLists.txt:
+find_package(catkin REQUIRED COMPONENTS
+  roscpp
+  (nombre_paquete)
+)
+
+add_service_files(
+  FILES
+  (nombre_archivo).srv
+)
+generate_messages(      <-  (descomentar)
+  DEPENDENCIES
+  std_msgs  # Or other packages containing msgs
+)
+
+package.xml:
+<buildtool_depend>catkin</buildtool_depend>
+<build_depend>roscpp</build_depend>
+<build_depend>message_generation</build_depend>
+<build_export_depend>roscpp</build_export_depend>
+<exec_depend>roscpp</exec_depend>
+<exec_depend>message_runtime</exec_depend>
+
+
+### Al crear el paquete ###
+catkin_create_pkg nombre_paquete roscpp (nombre_paquete)
+
+### En el código ###
+#include<ros/ros.h>
+#include<iostream>
+#include<(nombre_paquete)/(nombre_archivo).h>
+
+using namespace std;
+
+int main(int argc, char** argv){
+  ros::init(argc, argv, "nodo_servicio");
+  ros::NodeHandle nh;
+  ros::ServiceClient cliente_srv=nh.serviceClient<(nombre_paquete)::(nombre_archivo)>("servicio_simple");
+
+  ROS_INFO("Esperando al cliente...");
+  cliente_srv.waitForExistence();
+  ros::service::waitForService("servicio_simple");
+
+  return 0;
+}

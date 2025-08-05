@@ -1,0 +1,166 @@
+
+		(SIMPLIFICAR CHULETA)
+
+### PLANTILLAS/TEMPLATE ###
+#include<iostream>
+
+using namespace std;
+
+template<class T>
+class Sumador{
+    private:
+        T sumando1;
+        T sumando2;
+    public:
+        Sumador(T s1, T s2): sumando1(s1), sumando2(s2){
+            
+        }
+
+    T operar(){
+        return sumando1+sumando2;
+    }
+};
+
+int main(){
+    Sumador<int>suma1(2,3);
+
+    cout<<"La operacion es: "<<suma2.operar()<<endl;
+
+    Sumador<float>suma2(2.5, 3.6);
+
+    cout<<"La operacion es: "<<suma2.operar()<<endl;
+
+    Sumador<string>suma3(2.5, 3.6);
+
+    cout<<"La operacion es: "<<suma2.operar()<<endl;
+}
+
+
+
+### EJEMPLO SERVIDOR ACCION BASICO ###
+#include<ros/ros.h>
+#include<g1_my_own_actions_msgs/SimpleAction.h>
+#include<actionlib/server/simple_action_server.h>
+
+using namespace std;
+
+class AccionSimple{
+    private:
+    ros::NodeHandle nh;
+    actionlib::SimpleActionServer<g1_my_own_actions_msgs::SimpleAction> server;
+    g1_my_own_actions_msgs::SimpleResult resultado;
+    g1_my_own_actions_msgs::SimpleFeedback feedback;
+    string name;
+
+    void cbAccionSimple(const g1_my_own_actions_msgs::SimpleGoalConstPtr & goal_msg){
+        int cont = 0;
+        ros::Rate loop_rate(1);
+        bool status=true;
+
+        for (; cont<goal_msg->segundos;cont++)
+        {
+            if (server.isPreemptRequested()){
+                ROS_INFO("Cancelando...");
+                status=false;
+                break;
+            }
+            feedback.parcial=cont;
+            server.publishFeedback(feedback);
+            loop_rate.sleep();
+        }
+        
+        resultado.total=cont;
+        resultado.mensaje=status?"Todo ok":"Cancelando";
+
+        if (status) server.setSucceeded(resultado);
+        else server.setPreempted(resultado);    
+    }
+
+    public:
+    AccionSimple(string nombre): server(nh, nombre, boost::bind(&AccionSimple::cbAccionSimple, this, _1), false), name(nombre){
+        server.start();
+    }
+};
+
+int main(int argc, char** argv){
+    ros::init(argc, argv, "acciones_clase_nodo");
+    ROS_INFO("Levantando el servidor");
+    AccionSimple obj;
+    ros::spin();
+
+    return 0;
+}
+
+
+### EJEMPLO CLIENTE ACCION BASICO ###
+#include<ros/ros.h>
+#include<iostream>
+#include<bol4ej1_cpp/ej1Action.h>
+#include<actionlib/client/simple_action_client.h>
+
+using namespace std;
+
+actionlib::SimpleActionClient<bol4ej1_cpp::ej1Action> *cliente;
+
+void done_cb(const actionlib::SimpleClientGoalState &state, const bol4ej1_cpp::ej1ResultConstPtr &result){
+    ROS_INFO_STREAM("El estado de la accion es: "<<state.toString());
+    ROS_INFO("La cuenta total es %i", result->total);
+    ROS_INFO_STREAM("Mensaje "<<result->mensaje);
+}
+
+void active_cb(){
+    ROS_INFO_STREAM("La accion empezo");
+}
+
+void feedback_cb(const bol4ej1_cpp::ej1FeedbackConstPtr &feedback){
+    ROS_INFO("Feedback: %i",feedback->parcial);
+
+    if (feedback->parcial>=5){
+        ROS_INFO_STREAM("Cancelando");
+        cliente->cancelAllGoals();
+    }
+}
+
+int main(int argc, char** argv){
+    ros::init(argc, argv, "nodo_cliente_accion");
+    cliente = new actionlib::SimpleActionClient<bol4ej1_cpp::ej1Action> ("accion_simple", true);
+    ROS_INFO_STREAM("Esperando al servidor de accion...");
+    cliente->waitForServer();
+    bol4ej1_cpp::ej1Goal goal;
+    ros::Rate loop_rate(1);
+
+    cout<<"Dame un numero de segundos: ";
+    cin>>goal.segundos;
+
+    cliente->sendGoal(goal, done_cb, active_cb, feedback_cb);
+
+    actionlib::SimpleClientGoalState status = cliente->getState();
+
+    while(status == actionlib::SimpleClientGoalState::PENDING or status == actionlib::SimpleClientGoalState::ACTIVE){
+        ROS_INFO_STREAM("Haciendo cosas...");
+        loop_rate.sleep();
+        status = cliente->getState();
+    }
+
+
+    //Otra opcion:
+    /*
+    bool resultado = cliente->waitForResult(ros::Duration(30));
+
+    if (resultado){
+        ROS_INFO_STREAM("Todo bien");
+        ROS_INFO_STREAM("Estado: "<<cliente.getState().toString().c_str());
+    }
+    else{
+        ROS_INFO_STREAM("Algo fallo");
+    }
+*/
+
+    return 0;
+}
+
+### LAUNCH MULTIPLE ###
+<launch>
+	<include file='$(find nombre_pkg)/launch/nombre_launch'>
+	<node pkg='(nombre pkg)' type='(nombre en CMakeLists)' name='(nodo)' output='screen'/>
+</launch>

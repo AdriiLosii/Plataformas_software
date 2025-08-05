@@ -1,0 +1,21 @@
+Cosas parcial cpp:
+#Es un comentario, no un fallo:
+(2 hilos necesarios)
+action->start	#Crea 1 hilo
+ros_::MultiThreadedSpinner spinner(2)
+spinner.spin()	#Crea 2 hilos
+
+1+2 = 3 hilos creados (1 innecesario)
+
+
+Nodo carta (9/10):
+#Solución muy imaginatiba pero poco óptima:
+Solucion correcta: ros::spinOnce();
+
+Nodo servidor (8/10):
+#2 lineas de código innecesarias (nunca se llegan a ejecutar, el server siempre acaba en exito=false):
+if (exito) server->setSucceeded(result);
+else server->setPreempted(result);
+
+#Faltaba una parte del ejercicio:
+Comprobar que se enviara una carta distinta #(si el nodo que envia la carta muere, el server se queda con la última carta)

@@ -1,0 +1,331 @@
+############ COMPILACION Y EJECUCION ############
+Compilación:
+add_executable((nombre del ejecutable(a elegir) src/(nombre del .cpp).cpp)
+
+add_dependencies((nombre del ejecutable(a elegir) ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS})
+
+target_link_libraries((nombre del ejecutable (a elegir))
+  ${catkin_LIBRARIES}
+)
+
+Cada vez que se modifique algo en un programa:
+-> catkin_make
+-> catkin_make --on(tab) (nombre del paquete)
+
+Ejecucion:
+(t1)-> roscore  #Nodo master
+(t2)-> rosrun (nombre del paquete) (nombre del ejecutable definido en CMakeLists.txt)
+
+
+############ PUBLICADOR BASICO ############
+IMPORTANTE: LOS PUBLICADORES SOLO PUBLICAN MENSAJES DE ROS
+#include<ros/ros.h>
+#include<iostream>
+#include<std_msgs/Int32.h>
+
+using namespace std;
+
+int main(int argc, char** argv){
+    ros::init(argc, argv, "nodo_publicador_basico");
+    ros::NodeHandle nh;
+    ros::Publisher pub = nh.advertise<std_msgs::Int32>("/contador", 5);
+    ros::Rate loop_rate(0.5);
+
+    std_msgs::Int32 msg;
+    while (ros::ok()){
+        pub.publish(msg);
+        loop_rate.sleep();
+    }
+
+    return 0;
+}
+
+
+############ SUSCRIPTOR BASICO ############
+#include<ros/ros.h>
+#include<iostream>
+#include<std_msgs/Int32.h>
+
+using namespace std;
+
+void callback_subs(const std_msgs::Int32ConstPtr & msg){
+    ROS_INFO_STREAM("He recibido: "<<msg->data);
+}
+
+int main(int argc, char** argv){
+    ros::init(argc, argv, "nodo_suscriptor_basico");
+    ros::NodeHandle nh;
+    ros::Subscriber sub = nh.subscribe<std_msgs::Int32>("/contador", 5, callback_subs);
+    ros::spin();
+
+    return 0;
+}
+
+
+############ MENSAJE PERSONALIZADO ############
+Modificaciones del fichero CMakeLists.txt:
+(Igual que en python)
+
+Modificaciones en package.xml:
+4.- Modificaciones en package.xml:
+<build_depend> rospy </build_depend>
+<build_depend> message_generation</build_depend>
+<build_export_depend> rospy </build_export_depend>
+<exec_depend> rospy </exec_depend>
+<exec_depend> message_runtime </exec_depend>
+
+
+
+############ SERVICIOS ############
+
+### SERVIDOR DE SERVICIO ###
+#include<ros/ros.h>
+#include<iostream>
+#include<(nombre_paquete)/(mensaje_srv).h>
+
+using namespace std;
+
+bool callback_server((nombre_paquete)::(mensaje_srv)Request &req, (nombre_paquete)::(mensaje_srv)Response &res){
+    int dato_request = req.x;
+
+    (...CODIGO...)
+
+    return true;
+}
+
+int main(int argc, char** argv){
+    ros::init(argc, argv, "nodo_servidor_servicio_basico");
+    ros::NodeHandle nh;
+    ros::ServiceServer server = nh.advertiseService<(nombre_paquete)::(mensaje_srv)Request, (nombre_paquete)::(mensaje_srv)Response>("servicio_basico", callback_server);
+    ros::spin();
+
+    return 0;
+}
+
+
+### CLIENTE DE SERVICIO ###
+#include<ros/ros.h>
+#include<iostream>
+#include<(nombre_paquete)/(mensaje_srv).h>
+
+using namespace std;
+
+int main(int argc, char** argv){
+    ros::init(argc, argv, "nodo_cliente_servicio_basico");
+    ros::NodeHandle nh;
+    ros::ServiceClient client = nh.serviceClient<(nombre_paquete)::(mensaje_srv)>("servicio_basico");
+
+    ROS_INFO_STREAM("Esperando al servicio...");
+    client.waitForExistence();
+    #ros::service::waitForService("servicio_simple");	<- Otra opcion
+
+    ROS_INFO_STREAM("Creando request...");
+    (nombre_paquete)::(mensaje_srv) mensaje_srv;
+    cout<<"Introduzca el numero: ");
+    cin>>mensaje_srv.request.x;
+
+    if (client.call(mensaje_srv)){
+        int respuesta = mensaje_srv.response.y;
+        ROS_INFO_STREAM("El servicio finalizo correctamente");
+        ROS_INFO_STREAM("Respuesta: "<<respuesta);
+        return 0;
+    }
+    else{
+        ROS_INFO_STREAM("El servicio finalizo con problemas.");
+        return 1;
+    }
+}
+
+
+
+############ ACCIONES ############
+Al crear un paquete nuevo siempre incluir:
+catkin_create_pkg (nombre_paquete) roscpp actionlib actionlib_msgs	<- Este último solo si vamos a crear un msg de accion
+
+
+### MODIFICACIONES CMakeLists.txt ###
+find_package(catkin REQUIRED COMPONENTS
+  actionlib_msgs
+  actionlib
+  roscpp
+)
+
+add_action_files(
+  FILES
+  ej1.action
+)
+
+generate_messages(
+  DEPENDENCIES
+  actionlib_msgs
+)
+
+catkin_package(
+#  INCLUDE_DIRS include
+#  LIBRARIES bol4ej1_cpp
+  CATKIN_DEPENDS actionlib_msgs roscpp
+#  DEPENDS system_lib
+)
+
+### MODIFICACIONES package.xml ###
+  <build_depend>actionlib_msgs</build_depend>
+  <build_depend>actionlib</build_depend>
+  <build_depend>roscpp</build_depend>
+  <build_export_depend>actionlib_msgs</build_export_depend>	<- No necesario
+  <build_export_depend>actionlib</build_export_depend>		<- No necesario
+  <build_export_depend>roscpp</build_export_depend>
+  <exec_depend>actionlib_msgs</exec_depend>
+  <exec_depend>actionlib</exec_depend>
+  <exec_depend>roscpp</exec_depend>
+
+
+### SERVIDOR DE ACCION ###
+#include<ros/ros.h>
+#include<iostream>
+#include<actionlib/server/simple_action_server.h>
+#include<(nombre paquete)/(nombre del .action)Action.h>
+
+using namespace std;
+
+actionlib::SimpleActionServer<(nombre paquete)::(nombre del .action)Action> *servidor=NULL;
+
+void cb_goal_accion(const (nombre paquete)::(nombre del .action)GoalConstPtr & goal){
+    (nombre paquete)::(nombre del .action)Feedback feedback;
+    (nombre paquete)::(nombre del .action)Result result;
+    ros::Rate loop_rate(1);
+    int i = 0;
+    bool exito = true;
+
+    for (; i < goal->segundos; i++){
+        if (servidor->isPreemptRequested()){
+            exito = false;
+            i = i-1;
+            break;
+        }
+
+        feedback.parcial = i;
+        servidor->publishFeedback(feedback);
+        loop_rate.sleep();
+    }
+
+    result.total = i;
+    result.mensaje = exito?"Todo bien":"Se cancelo";
+
+    if (exito) servidor->setSucceeded(result);
+    else servidor->setPreempted(result);
+}
+
+int main(int argc, char** argv){
+    ros::init(argc, argv, "nodo_servidor_accion_basico");
+    ros::NodeHandle nh;
+    servidor = new actionlib::SimpleActionServer<(nombre paquete)::e(nombre del .action)Action>(nh, "accion_simple", cb_goal_accion, false);
+    servidor->start();
+
+    ros::spin();
+    return 0;
+}
+
+
+### CLIENTE DE ACCION ###
+#include<ros/ros.h>
+#include<iostream>
+#include<actionlib/client/simple_action_client.h>
+#include<(nombre paquete)/(nombre del .action)Action.h>
+
+using namespace std;
+
+actionlib::SimpleActionClient<(nombre paquete)::(nombre del .action)Action> *cliente;
+int seg_cancel;
+
+void done_cb(const actionlib::SimpleClientGoalState &state, const (nombre paquete)::(nombre del .action)ResultConstPtr &result){
+    ROS_INFO_STREAM("El estado de la accion es: "<<state.toString());
+    ROS_INFO("La cuenta total es %i", result->total);
+    ROS_INFO_STREAM("Mensaje "<<result->mensaje);
+}
+
+void active_cb(){
+    ROS_INFO_STREAM("La accion empezo");
+}
+
+void feedback_cb(const (nombre paquete)::(nombre del .action)FeedbackConstPtr &feedback){
+    ROS_INFO("Feedback: %i",feedback->parcial);
+
+    if (feedback->parcial>=seg_cancel){
+        ROS_INFO_STREAM("Cancelando...");
+        cliente->cancelAllGoals();
+    }
+}
+
+int main(int argc, char** argv){
+    ros::init(argc, argv, "nodo_cliente_accion_basico");
+    cliente = new actionlib::SimpleActionClient<(nombre paquete)::(nombre del .action)Action> ("accion_simple", true);
+    ROS_INFO_STREAM("Esperando al servidor de accion...");
+    cliente->waitForServer();
+    (nombre paquete)::(nombre del .action)Goal goal;
+    ros::Rate loop_rate(1);
+
+    cout<<"Dame un numero de segundos a trabajar: ";
+    cin>>goal.segundos;
+    cout<<"Dame un numero de segundos para cancelar: ";
+    cin>>seg_cancel;
+
+    cliente->sendGoal(goal, done_cb, active_cb, feedback_cb);
+
+    actionlib::SimpleClientGoalState status = cliente->getState();
+
+    //Una opcion:
+    /*
+    while(status == actionlib::SimpleClientGoalState::PENDING or status == actionlib::SimpleClientGoalState::ACTIVE){
+        ROS_INFO_STREAM("Haciendo cosas...");
+        loop_rate.sleep();
+        status = cliente->getState();
+    }
+    */
+
+    //Otra opcion:
+    /*
+    bool resultado = cliente->waitForResult(ros::Duration(30));
+
+    if (resultado){
+        ROS_INFO_STREAM("Todo bien");
+        ROS_INFO_STREAM("Estado: "<<cliente.getState().toString().c_str());
+    }
+    else{
+        ROS_INFO_STREAM("Algo fallo");
+    }
+    */
+
+    return 0;
+}
+
+
+
+############ COSAS ÚTILES ############
+Compilacion: g++ prueba.cpp -o prueba.bin
+Crear paquete: catkin_create_pkg prueba_pkg roscpp
+Ver dependencias del paquete: rospack depends1 prueba_pkg
+
+Diferentes maneras de mostrar texto por terminal:
+ROS_INFO("Hola mundo: %i",cont);
+ROS_INFO_STREAM("Hola mundo: "<<cont);
+
+
+Carpeta launch:
+mkdir launch
+touch prueba.launch
+
+Codigo (launch único):
+<launch>
+	<node pkg='(nombre pkg)' type='(nombre en CMakeLists)' name='(nodo)' output='screen'/>
+</launch>
+
+Codigo (launch múltiple):
+<launch>
+	<include file='$(find (nombre_pkg))/launch/(nombre_launch)'>
+	<node pkg='(nombre pkg)' type='(nombre en CMakeLists)' name='(nodo)' output='screen'/>
+</launch>
+
+
+Crear varios hilos de escucha:
+ros::MultiThreadedSpinner spinner(2);	<- (En este caso se crean 2 hilos)
+spinner.spin();

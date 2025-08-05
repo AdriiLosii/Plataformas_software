@@ -1,0 +1,52 @@
+### PUNTEROS A FUNCIONES ###
+
+int sumar(int a, int b){
+  return a+b;
+}
+
+int main(){
+  int (*pto) (int a, int b);
+  int a=5;
+  int b=3;
+
+  pto = sumar;
+
+  cout<<sumar(a,b)<<endl;
+  cout<<pto(a,b)<<endl;    //<- asi funcionan los callbacks
+}
+
+
+### CLASES CPP ###
+class rectangulo{
+  private:
+    int base;
+    int altura;
+
+  public:
+    Rectangulo(){
+      this->base=0;  //this-> es un puntero a si mismo
+      altura=0;
+    }
+    Rectangulo(int lado){
+      base = altura = lado;
+    }
+    Rectangulo(int b, int a){
+      base=b;
+      altura=a;
+    }
+
+    get_area(){
+      return base*altura;
+    }
+}
+
+
+int main(){
+  Rectangulo obj();
+  obj.get_area();
+}
+
+
+### Ejercicio 7 boletin 3 ###
+catkin_create_pkg srv_clase_simple roscpp
+

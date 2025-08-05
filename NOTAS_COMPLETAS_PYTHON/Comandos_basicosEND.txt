@@ -1,0 +1,115 @@
+﻿### CREAR PAQUETE ###
+catkin_create_pkg (nombre) (dependencias)
+Ej: catkin_create_pkg paquete1 rospy
+#Crea un paquete llamado "paquete1" con las subcarpetas: "CMakelists.txt", "package.xmf". Y nosotros crearemos las carpetas: "src"(siempre), "launch"(opcional)
+#El paquete se crea por defecto en: /home/(user)/catkin_ws/src
+#El comando "catkin_create_pkg" solo se puede usar dentro de la carpeta: /home/(user)/catkin_ws/src
+#Dentro de la carpeta /src crearemos el archivo .py con el comando "touch (nombre).py"
+#Le damos permisos con "chmod +x (nombre).py"
+#Miramos los archivos de la carpeta con "ls"
+## NUNCA debemos de nombrar el paquete y el archivo .py con el mismo nombre ##
+
+### CÓDIGO ###
+#Primera linea del código .py (intérprete): #!/usr/bin/env python
+#Segunda linea (librería que nos permite trabajar con python en ros): import rospy
+#A continuación escribiremos todos los módulos.
+#Al final de todo escribiremos el programa principal (main()) y dentro de este: rospy.init_node('(nombre del nodo)')
+Ej: rospy.init_node('primer nodo')
+
+### COMPILACIÓN Y EJECUCIÓN ###
+#Situarse en: /home/(user)/catkin_ws
+#Ejecutamos el comando: "catkin_make"
+#Ejecutamos el comando para compilar: "catkin_make --on(tab) (nombre del paquete)"
+#Ejecutamos el programa con: "rosrun (nombre del paquete) (nombre del ejecutable).py)"
+Ej: rosrun paquete1 prueba.py
+
+### CREAR NODO MÁSTER ###
+#Ejecutaremos el comando: roscore
+
+### COMPROBACIÓN ###
+#Para ver los paquetes: rospack list
+#Para ver los nodos que se están ejecutando: rosnode list
+#Tal y como esta ahora mismo el programa no veríamos nada, ya que el nodo se inicia, se ejecuta y se cierra. Por lo que no nos da tiempo a verlo en ejecución
+
+### SOLUCIÓN ###
+(En el código)
+#Escribiremos debajo de "rospy.init_node('primer nodo')" lo siguiente: rospy.spin(), que creará un bucle infinito
+
+### SUSCRIBIRNOS A UN TÓPIC PARA PUBLICAR ###
+(En el código)
+#Definiremos la variable del publicador: pub = rospy.Publisher('(nombre del tópic)', (tipo mensaje), (tamaño de la cola (opcional)))
+Ej: pub = rospy.Publisher('laser', Int32, queue.size=10)
+a = 3
+pub.publish(a)
+#Ahora mismo el código daría un error, ya que el tipo de mensaje "Int32" no está definido.
+
+### CORRECCIÓN ###
+#!/usr/bin/env python
+import rospy
+from std_msgs.msg import Int32
+
+rospy.init_node('primer nodo')
+pub = rospy.Publisher('laser', Int32, queue_size=10)
+a = Int32()
+a.data = 3
+pub.publish(a)
+
+### CON UN ROBOT COMPRADO ###
+Comandos:
+rostopic list
+rostopic echo /scan
+rostopic cmd_vel
+(En otra consola): rostopic pub /cmd_vel
+
+### MODIFICACIÓN DEL CÓDIGO ###
+#!/usr/bin/env python
+import rospy
+from std_msgs.msg import Int32
+
+rospy.init_node('primer_nodo')
+pub = rospy.Publisher('laser', Int32, queue_size=10)
+a = Int32()
+contador = 0
+rate = rospy.Rate(4) #Hz (4 veces por segundo)
+while not rospy.is_shutdown():
+	contador = contador + 1
+	a.data = contador
+	pub.publish(a)
+	rate.sleep()
+
+### SUSCRIBIRNOS A UN TÓPIC PARA LEER ###
+#!/usr/bin/env python
+import rospy
+from std_msgs.msg import Int32
+
+def hola (msg):
+	print(msg)
+
+rospy.init_node('lectura')
+rospy.Subscriber('laser', Int32, hola)
+rospy.spin()
+
+
+
+git add -A
+git status
+git commit -m "practicas"
+git remote add repositorio1 https://github.com/AdriiLosii/primer-seminario-plataformas.git
+git push repositorio1 master
+(usuario)
+(token)
+
+### BUSCAR MENSAJE  ###
+rosmsg list | grep (tipo de mensaje)
+rosmsg show (tipo de mensaje)
+
+### GITHUB ###
+TOKEN: (token)
+ubi: catkin_ws/src
+git clone (url)
+mv (paquetes) (repositorio)
+cd (repositorio)
+git add -A
+git commit -m "(mensaje)"
+git remote add (nombre repo) (url)
+git push (nombre repo) master

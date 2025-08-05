@@ -1,0 +1,65 @@
+1.- Crear carpeta msg en mi paquete
+2.- Crear fichero extension .msg
+3.- Modificar CMakelist.txt
+4.- Modificar package.xml
+5.- Compilar
+
+------------------------------------
+
+prueba.msg
+	|-> int32 edad
+	|-> string nombre
+	|-> geometry_msgs/Point position
+
+#Cuando tenga mi mensaje personalizado:
+from adrian.msg import prueba
+
+a = prueba()
+a.edad = 5
+a.nombre = 'Adrian'
+a.position.x = 72
+a.position.y = 10
+
+------------------------------------
+3.- Modificaciones del fichero CMakelist.txt:
+1) find package (catkin REQUIRED COMPONENTS
+	rospy
+	std_msgs
+(ob)	message_generation
+(op)	geometry_msgs
+)
+
+2)add_message_files(
+	FILES
+	(archivo).msg
+)
+
+3)generate_messages(
+	DEPENDENCIES
+	std_msgs
+(op)	geometry_msgs
+)
+
+4)catkin_package(
+	CATKIN_DEPENDS rospy message_runtime
+)
+
+5)include directories(
+	${catkin_INCLUDE_DIRS}
+)
+
+------------------------------------
+4.- Modificaciones en package.xml:
+<build_depend> rospy </build_depend>
+<build_depend> message_generation</build_depend>
+<build_export_depend> rospy </build_export_depend>
+<build_export_depend> message_runtime </build_export_depend>
+<exec_depend> rospy </exec_depend>
+<exec_depend> message_runtime </exec_depend>
+
+------------------------------------
+### VERIFICAR QUE FUNCIONA (COMPILACION) ###
+catkin_ws
+	|-> catkin_make
+
+catkin_make --only_pkg_with_deps -paquete

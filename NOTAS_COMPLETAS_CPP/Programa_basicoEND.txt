@@ -1,0 +1,46 @@
+Compilacion: g++ prueba.cpp -o prueba.bin
+
+Crear paquete: catkin_create_pkg prueba_pkg roscpp
+Ver dependencias del paquete: rospack depends1 prueba_pkg
+
+programa basico cpp:
+#include<ros/ros.h>
+#include<iostream>
+...
+
+using namespace std;
+
+main(int argc, char** argv){
+	ros::init(argc, argv, "nombre_nodo_prueba");
+	ros::NodeHandle nh;
+	ros::Rate loop_rate(2);
+
+	while(ros::ok()){
+		cout<<"Hola mundo"<<endl;
+		ROS_INFO("Hola mundo": %i, cont);
+		ROS_INFO_STREAM("Hola mundo:"<< cont);
+	}
+
+	cout<<"Saliendo"<<endl;
+
+	return 0;
+}
+
+Modificaciones CMakeLists.txt:
+1) add_executable(${PROJECT_NAME}_node src/prueba.cpp)
+
+2) add_dependencies(${PROJECT_NAME}_node ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS})
+
+3) target_link_libraries(${PROJECT_NAME}_node
+	${catkin_LIBRARIES}
+)
+
+
+Carpeta launch:
+mkdir launch
+touch prueba.launch
+
+Codigo:
+<launch>
+	<node pkg='prueba_pkg' type='prueba_pkg_node' name='nombre_nodo_prueba' output='screen'/>
+</launch>

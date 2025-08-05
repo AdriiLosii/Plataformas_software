@@ -1,0 +1,411 @@
+############ BASICO ############
+Crear paquete y programa:
+-> catkin_create_pkg (nombre paquete) (dependencias)	#Ej: catkin_create_pkg paquete1 rospy
+#Nos desplazamos a la carpeta src y:
+-> touch (nombre ejecutable).py		#Creamos el ejecutable .py
+-> chmod +x (nombre ejecutable).py	#Le damos permisos
+-> gedit (nombre ejecutable).py		#Lo editamos
+IMPORTANTE: NUNCA DEBEMOS NOMBRAR EL PAQUETE Y EL EJECUTABLE CON EL MISMO NOMBRE
+
+
+############ COMPILACION Y EJECUCION ############
+Necesitaremos abrir como minimo 2 terminales (t1 y t2)
+Nos situamos en: /catkin_ws
+Compilacion:
+-> catkin_make
+-> catkin_make --on(tab) (nombre del paquete)
+
+Ejecucion:
+(t1)-> roscore  #Nodo master
+(t2)-> rosrun (nombre del paquete) (nombre del ejecutable).py
+
+
+############ COMPROBACIONES ############
+Ver paquetes: rospack list
+Ver nodos que se estan ejecutando: rosnode list
+Ver los topics en los que se estan publicando: rostopic list
+Escuchar lo que se esta publicando en un topic: rostopic echo /(nombre del topic)
+Ver la carpeta de mensajes (filtrando con grep): rosmsg list | grep (nombre paquete)/(tipo de mensaje)
+Ver los campos del mensaje: rosmsg show (tipo de mensaje)
+Ver toda la informacion de un topic: rostopic info /(nombre del topic)
+
+
+############ PUBLICADOR BASICO ############
+IMPORTANTE: LOS PUBLICADORES SOLO PUBLICAN MENSAJES DE ROS
+#!/usr/bin/env python
+import rospy
+from (nombre paquete).msg import (tipo de mensaje)	#Ej: from std_msgs.msg import Int32
+
+def a():
+
+
+main():
+	rospy.init_node('(nombre del nodo)') #Inicializamos el nodo
+	pub = rospy.Publisher('(nombre del topic)', (tipo de mensaje a publicar), queue_size=10) #Creamos el publicador
+	rate = rospy.Rate(4) #4Hz = 4 veces por segundo
+	a = Int32()	#Definimos el mensaje
+	while not rospy.is_shutdown(): #Bucle infinito hasta CTRL+C
+		a.data = 1	#Rellenamos los campos del tipo de mensaje
+		pub.publish(a)	#Publicamos el mensaje
+		rate.sleep()	#Activamos la variable "rate"
+
+
+############ SUSCRIPTOR BASICO ############
+#!/usr/bin/env python
+import rospy
+from (nombre paquete).msg import (tipo de mensaje)  #Ej: from std_msgs.msg import Int32
+
+def callback_sub(): #Funcion que se ejecuta cuando recibe un mensaje
+
+def a():
+
+
+main():
+	rospy.init_node('(nombre del nodo)') #Inicializamos el nodo
+	rospy.Subscriber('(nombre del topic a suscribir)', (mismo tipo de mensaje que el publicador), callback_sub
+	rospy.spin() #Hilo (1) de escucha infinito
+
+
+############ MENSAJE PERSONALIZADO ############
+Pasos:
+1.- Crear carpeta msg en mi paquete (-> mkdir msg)
+2.- Crear archivo .msg dentro de la carpeta msg creada antes (touch (nombre archivo).msg)
+3.- Modificar CMakelist.txt
+4.- Modificar package.xml
+5.- Compilar para comprobar que todo esta correcto
+
+------------------------------------
+2.- Modificamos el contenido del archivo .msg con los mensajes que queramos incluir:
+Ej:
+-> gedit prueba.msg
+		|-> int32 edad
+		|-> string nombre
+		|-> geometry_msgs/Point position
+
+------------------------------------
+3.- Modificaciones del fichero CMakelist.txt:
+1) find package (catkin REQUIRED COMPONENTS
+	rospy
+	std_msgs
+(ob)	message_generation
+(op)	geometry_msgs
+)
+
+2)add_message_files(
+	FILES
+	(nombre archivo).msg
+)
+
+3)generate_messages(
+	DEPENDENCIES
+	std_msgs
+(op)	geometry_msgs
+)
+
+4)catkin_package(
+	CATKIN_DEPENDS rospy message_runtime
+)
+
+5)include directories(
+	${catkin_INCLUDE_DIRS}
+)
+
+------------------------------------
+4.- Modificaciones en package.xml:
+<build_depend> rospy </build_depend>
+<build_depend> message_generation</build_depend>
+<build_export_depend> rospy </build_export_depend>
+<build_export_depend> message_runtime </build_export_depend>
+<exec_depend> rospy </exec_depend>
+<exec_depend> message_runtime </exec_depend>
+
+------------------------------------
+5.- Compilacion:
+ubi: /catkin_ws
+-> catkin_make
+-> catkin_make --only_pkg_with_deps (nombre del paquete)
+
+
+
+############ SERVICIOS ############
+rosservice list
+rosservice info /servicio
+rosservice call /servicio [TAB][TAB]
+rossrv show (paquete/mensaje)
+
+### COMO CREAR MENSAJES DE SERVICIO PERSONALIZADOS ###
+1.- Crear carpeta srv en mi paquete (-> mkdir srv)
+2.- Crear archivo .srv dentro de la carpeta srv creada antes (touch (nombre).srv)
+3.- Modificar CMakelist.txt
+4.- Modificar package.xml
+5.- Compilar para comprobar que todo esta correcto
+
+------------------------------------
+2.- Modificamos el contenido del archivo .srv con los mensajes que queramos incluir:
+Ej:
+-> mkdir srv
+	-> gedit MiMensaje.srv
+		int32 dato
+		---
+		bool exito
+
+------------------------------------
+3.- Modificaciones del fichero CMakelist.txt:
+1) find package(catkin REQUIRED COMPONENTS
+	rospy
+	std_msgs
+	message_generation
+(op)	geometry_msgs		# <- solo en caso de usar ese paquete
+)
+
+2) add_service_files(
+	FILES
+	MiMensaje.srv
+)
+
+3) generate_messages(
+	DEPENDENCIES
+	std_msgs
+(op)	geometry_msgs		# <- solo en caso de usar ese paquete
+)
+
+4) catkin_package(
+	CATKIN_DEPENDS rospy message_runtime
+)
+
+------------------------------------
+4.- Modificaciones en package.xml:
+<build_depend> rospy </build_depend>
+<build_depend> message_generation</build_depend>
+<build_export_depend> rospy </build_export_depend>
+<build_export_depend> message_runtime </build_export_depend>
+<exec_depend> rospy </exec_depend>
+<exec_depend> message_runtime </exec_depend>
+
+------------------------------------
+5.- Compilacion:
+ubi: /catkin_ws
+-> catkin_make
+-> catkin_make --only_pkg_with_deps (nombre del paquete)
+
+------------------------------------------
+
+### SERVIDOR DE SERVICIO ###
+#!/usr/bin/env python
+import rospy
+from (nombre paquete).srv import MiMensaje, MiMensajeResponse
+
+def callback_servidor(request):
+	response = MiMensajeResponse()
+	response.exito = True
+	print('Has ejecutado el servicio')
+	return response
+
+main():
+	rospy.init_node('nodo_servidor_servicio')
+	mi_servicio = rospy.Service('/mi_servicio', MiMensaje, callback_servidor)
+	rospy.spin()
+
+------------------------------------------
+
+### CLIENTE DE SERVICIO ###
+#!/usr/bin/env python
+import rospy
+from (nomre paquete).srv import MiMensaje, MiMensajeRequest
+
+rospy.init_node('nodo_cliente_servicio')
+rospy.wait_for_service('/mi_servicio') #Esperamos a que el servidor este ejecutandose ofreciendo servicio
+servicio = rospy.ServiceProxy('/mi_servicio', MiMensaje) #Conexion al servicio y con el tipo de mensaje
+request = MiMensajeRequest() #Se crea un objeto de "tipo de mensaje"
+request.data = '...' #Se rellena la peticion
+response = servicio(request) #Se invoca al servicio (bloqueante, el programa espera a que acabe el servicio)
+print(response) #Se muestra la respuesta del servidor
+
+------------------------------------------
+
+### SERVIDOR DE SERVICIO CON EMPTY ###
+#!/usr/bin/env python
+import rospy
+from std_srvs.srv import Empty, EmptyResponse	#Mensajes predefinidos en Empty.srv
+
+def mi_callback(request): #En este ejemplo es un mensaje vacio
+	print('Has ejecutado el servicio')
+	return EmptyResponse #Devuelve mensaje vacio
+
+rospy.init_node('mi_primer_servicio')
+mi_servicio = rospy.Service('/mi_servicio_empty', Empty, mi_callback)
+rospy.spin() #Para que el servidor quede esperando peticiones
+
+
+############ ACCIONES ############
+1. Creamos carpeta action (->mkdir action)
+2. Creamos fichero .action (->touch mi_accion.action)
+3. Modificamos el contenido del fichero (->gedit mi_accion.action)
+1. action
+2.     |->mi_accion.action
+3.         |->#goal
+              int32 objetivo
+              ---
+              #result
+              int32 resultado
+	      bool exito
+              ---
+              #feedback
+              int32 realimentacion
+
+------------------------------------------
+
+rostopic list
+rosservice list
+->rostopic list
+	|->/action_server/cancel
+        |->/action_server/feedback
+        |->/action_server/goal
+        |->/action_server/status
+        |->/action_server/result
+
+rosmsg list | grep action_server
+rosmsg show -> |action_server/MessageGoal
+               |action_server/MessageResult
+               |action_server/MessageFeedback
+
+------------------------------------------
+
+### MODIFICACIONES CMakeLists.txt ###
+1) find_package( catkin REQUIRED COMPONENTS
+	rospy
+	std_msgs
+	actionlib_msgs			# <----- IMPORTANTE: NUEVO EN ACCIONES (SIEMPRE INCLUIR)
+)
+
+2) add_action_files(
+	FILES
+	mi_accion.action
+)
+
+3) generate_messages(
+	DEPENDENCIES
+	std_msgs
+	actionlib_msgs			# <----- IMPORTANTE: NUEVO EN ACCIONES (SIEMPRE INCLUIR)
+)
+
+Comprobar:
+4) catkin_package(
+	CATKIN_DEPENDS rospy
+)
+
+Comprobar:
+5) include_directories(
+	${catkin_INCLUDE_DIRS}
+)
+
+------------------------------------------
+
+### MODIFICACIONES package.xml ###
+<build_depend>rospy</build_depend>
+<build_depend>actionlib</build_depend>
+<build_depend>actionlib_msgs</build_depend>
+<build_export_depend>rospy</build_export_depend>
+<build_export_depend>actionlib</build_export_depend>
+<build_export_depend>actionlib_msgs</build_export_depend>
+<exec_depend>rospy</exec_depend>
+<exec_depend>actionlib</exec_depend>
+<exec_depend>actionlib_msgs</exec_depend>
+
+------------------------------------------
+
+### COMPILAMOS ###
+catkin_make
+catkin_make --on[tab][tab] (nombre del paquete)
+source devel/setup.bash
+rosmsg list | grep MiAccion <- (Mensaje)		# <- Comprobamos que el mensaje de accion existe
+			|-> MiAccion
+				|->Action
+				|->ActionFeedback
+				|->ActionGoal
+				|->ActionResult
+				|->Feedback
+				|->Goal
+				|->Result
+
+------------------------------------------
+
+### SERVIDOR DE ACCION ###
+#!/usr/bin/env python
+import rospy
+import actionlib
+from (nombre_paquete).msg import mi_accionAction, mi_accionResult, mi_accionFeedback
+
+class accion_simple(object):
+	__realimentacion = mi_accionFeedback()
+	__resultado = mi_accionResult()
+
+def __init__(self):
+	self.__act_serv = actionlib.SimpleActionServer('/accion_simple', mi_accionAction, self.goal_callback, False)
+	self.__act_serv.start()
+
+def goal_callback(self, goal):
+	<...code...>
+	success = True
+	obj = goal.objetivo
+	while (condicion != objetivo):		# <- EJEMPLO
+		if self.__act_serv.is_preempt_requested():
+			print("Se ha producido una cancelacion anticipada")
+			success = False
+			#self.__act_serv.set_preempted() #CUIDADO: EN ESTE CASO DEBERIAMOS DE AJUSTAR EL ALGORITMO PARA QUE ESTO FUNCIONE,
+			break				 #YA QUE SI EN ESTA PARTE HACEMOS PREEMPTED Y DESPUES ABORTED DARIA ERROR.
+
+		self.__realimentacion.realimentacion = (variable del algoritmo)
+		self.__act_serv.publish_feedback(self.__realimentacion)
+
+	if success:
+		self.__resultado.resultado = self.__realimentacion.realimentacion
+		self.__resultado.exito = True
+		self.__act_serv.set_succeeded(self.__resultado)
+	else:
+		self.__resultado.resultado = self.__realimentacion.realimentacion
+		self.__resultado.exito = False
+		self.__act_serv.set_aborted()
+
+main():
+	rospy.init_node('nodo_servidor_accion')
+	accion_simple()
+	rospy.spin()
+
+------------------------------------------
+
+### CLIENTE DE ACCION ###
+#!/usr/bin/env python
+import rospy
+import actionlib
+from (nombre_paquete).msg import mi_accionAction, mi_accionGoal
+
+#Valores de los estados del servicio de acciones:
+PENDING = 0
+ACTIVE = 1
+DONE = 2
+WARN = 3
+ERROR = 4
+
+def callback_feedback(feedback):
+	print(feedback)
+
+def callback_goal(state, result):
+	print(result)
+
+main():
+	rospy.init_node('nodo_cliente_accion')
+	client = actionlib.SimpleActionClient('/accion_simple', mi_accionAction)
+	client.wait_for_server()
+	goal = MensajeGoal()
+	estado = client.get_state()	<- para saber estado de la accion (0=pending, 1=active, 2=done, 3=warning, 4=error)
+	if estado == 1:
+		client.cancel_all_goals()
+	else:
+		goal.objetivo = 10
+		client.send_goal(goal, done_cb = callback_goal, feedback_cb = callback_feedback)
+	
+
+#Otros comandos utiles:
+#client.cancel_goal()			#<- para hacer cancelaciones anticipadas
+#finalizado = client.wait_for_result()	#<- espera hasta que la accion finalice, devuelve true cuando sucede

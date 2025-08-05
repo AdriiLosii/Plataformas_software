@@ -1,0 +1,96 @@
+rosservice list
+rosservice info /servicio
+rosservice call /servicio [TAB][TAB]
+rossrv show (paquete/mensaje)
+
+### PROGRAMA CLIENTE DE SERVICIO ###
+#! /usr/bin/env python
+import rospy
+from (paquete).srv import (mensaje),ServiceRequest
+
+rospy.init_node('cliente_servicio')
+rospy.wait_for_service('/servicio')
+servicio = rospy.ServiceProxy('/servicio', (Tipo de servicio))
+peticion = ServiceRequest()
+peticion.data = '...'
+resultado = servicio(peticion)
+print(resultado)
+
+------------------------------------------
+#!/usr/bin/env python
+import rospy
+from std_service.srv import Empty,EmptyResponse
+
+def mi_callback(request):
+	print('ej. servicio')
+	return(EmptyResponse)
+
+rospy.init_node('mi_primer_servicio')
+mi_servicio = rospy.Service('mi_servicio',Empty,mi_callback)
+rospy.spin()
+
+------------------------------------------
+### CREAR CLIENTE DE SERVICIO ###
+#!/usr/bin/env python
+import rospy
+from paquete.srv import MiServicio, MiServicioRequest
+
+rospy.init_node('cliente')
+rospy.wait_for_service('/servicio')
+servicio = rospy.ServiceProxy('/servicio',MiServicio)
+peticion = MServicioRequest()
+peticion.dato = ...
+resultado = servicio(peticion)
+print(resultado)
+
+------------------------------------------
+### CREAR SERVIDOR DE SERVICIO ###
+#!/usr/bin/env python
+import rospy
+from (std_srvs).srv import Empty, EmptyResponse
+from paquete.srv import MiServicio, MiServicioResponse
+
+def mi_callback(request):
+	print('Ej. servicio')
+	return (EmptyResponse)
+
+rospy.init_node('mi_servicio')
+mi_servicio = rospy.Service('/servicio', Empty, mi_callback)
+
+------------------------------------------
+### COMO CREAR MENSAJES DE SERVICIO PERSONALIZADOS ###
+(TERMINAL)
+mkdir serv
+	gedit MiServicio.srv
+		int32 dato
+		---
+		bool exito
+
+		Empty.srv
+		---
+
+
+### MODIFICAMOS LOS ARCHIVOS CMakelists.txt y package.xml ###
+1) find package(catkin REQUIRED COMPONENTS
+	rospy
+	std_msgs
+	geometry_msgs
+	message_generation
+)
+
+2) add_service_files(
+	FILES
+	MiServicio.srv
+)
+
+3) generate_messages(
+	DEPENDENCIES
+	std_msgs
+	geometry_msgs
+)
+
+4) catkin_package(
+	CATKIN_DEPENDS rospy message_runtime
+)
+
+(MODIFICACIONES package.xml IGUALES)

@@ -1,0 +1,30 @@
+#!/usr/bin/env python
+import rospy
+import actionlib
+from servidor_accion.msg import MensajeAction, MensajeFeedback, MensajeResult
+
+class accion_simple(object):
+	__realimentacion = MensajeFeedback()
+	__resultado = MensajeResult()
+
+def __init__(self):
+	self.__act_serv = actionlib.SeimpleAction.Server('nombre', MensajeAction, self.goal_callback, False)
+	self.__act_serv.start()
+
+def goal_callback(self.goal):
+	<...>
+	objetivo = goal.goal
+	while ...
+		if self.__act_serv.is_preempt_requested()
+			<...>
+			self.__act_serv.set_preempted()
+			break
+
+		self.__realimentacion.feedback = ...
+		self.__act_serv.publish_feedback(self.__realimentacion)
+
+	if success:
+		self.__resultado.result = ...
+		self.__act_serv.set_succeded(self.__resultado)
+	else:
+		self.__act_sev.set_aborted() <- Cuidado preempted

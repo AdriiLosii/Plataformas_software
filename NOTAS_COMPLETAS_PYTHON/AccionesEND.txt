@@ -1,0 +1,137 @@
+carpeta:
+action
+    |->Mensaje.action
+        |->#goal
+           int32 objetivo
+           ---
+           #result
+           int32 resultado
+           ---
+           #feedback
+           int32 realimentacion
+
+rostopic list
+rosservice list
+-rostopic list-
+    |->rostopic list
+          |->/action_server/cancel
+          |->/action_server/feedback
+          |->/action_server/goal
+          |->/action_server/status
+          |->/action_server/result
+
+rosmsg list | grep action_server
+rosmsg show -> |action_server/MessageFeedback
+               |action_server/MessageGoal
+               |action_server/MessageResult
+
+### MODIFICACIONES CMakeLists.txt ###
+1) find_package( catkin REQUIRED COMPONENTS
+	rospy
+	actionlib_msgs
+)
+
+2) add_action_files(
+	FILES
+	mi_mensaje.action
+)
+
+3) generate_messages(
+	DEPENDENCIES
+	std_msgs actionlib_msgs
+)
+
+Comprobar:
+4) catkin_package(
+	CATKIN_DEPENDS
+	rospy
+)
+
+Comprobar:
+5) include_directories(
+	${catkin_INCLUDE_DIRS}
+)
+
+### MODIFICACIONES package.xml ###
+añadir:
+<build_depend>actionlib</build_depend>
+<build_depend>actionlib_msgs</build_depend>
+<build_export_depend>actionlib</build_export_depend>
+<build_export_depend>actionlib_msgs</build_export_depend>
+<exec_depend>actionlib</exec_depend>
+<exec_depend>actionlib_msgs</exec_depend>
+
+### EJEMPLO CLIENTE DE ACCION ###
+#!/usr/bin/env python
+import rospy
+import actionlib
+from action_server.msg import MensajeAction, MensajeGoal, MensajeResult, MensajeFeedback
+
+def mi_funcion(feedback):
+	print(feedback)
+
+def acabado(result):
+	print(result)
+
+main():
+	rospy.init_node
+	client = actionlib.SimpleActionClient('/nombre_accion', MensajeAction<-(tipo de mensaje))
+	client.wait_for_server()
+	goal = MensajeGoal()
+	goal.objetivo = 10
+	client.send_goal(goal, done.cb = acabado, feedback.cb = mi_funcion)
+	client.cancel_goal()        <- para hacer cancelaciones anticipadas                                         |
+	estado = client.get_state() <- para saber estado de la accion (0=pending,1=active,2=done,3=warning,4=error) |<- OPCIONAL
+	client.wait_for_result()    <- espera hasta que la accion finalice, devuelve true cuando sucede             |
+
+### EJEMPLO SERVIDOR DE ACCION ###
+#!/usr/bin/env python
+import rospy
+import actionlib
+from action_server.msg import MensajeAction, __Feedback, __Result
+
+class accion_simple(object):
+	__realimentacion = MensajeFeedback()
+	__resultado = __Result()
+
+def __init__(self):
+	self.__act_serv = actionlib.SimpleActionServer('nombre', __Action, self.goal_callback, False)
+	self.__act_serv.start()
+
+def goal_callback(self, goal):
+	<____>
+	<____>
+	objetivo = goal.goal
+	while ...:
+		if self.__act_serv.s_preempted_respuested():
+			...
+			self.__act_serv.set_preempted()
+			break
+
+		self.__realimentacion.feedback = ...
+		self.__act_serv.publish_feedback(self.__realimentacion)
+
+	if succes:
+		self.__resultado.result = ...
+		self.__act_serv.set_succeeded(self.__resultado)
+	else:
+		self.__act_serv.set_aborted()
+
+main():
+	rospy.init_node('')
+	accion.simple()
+	rospy.spin()
+
+### COMPILAMOS ###
+catkin_make
+catkin_make --on[tab][tab] (nombre del paquete)
+source devel/setup.bash
+rosmsg list | grep MiAccion <- (Mensaje)
+			|-> MiAccion
+				|->Action
+				|->ActionFeedback
+				|->ActionGoal
+				|->ActionResult
+				|->Feedback
+				|->Goal
+				|->Result

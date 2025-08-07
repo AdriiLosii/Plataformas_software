@@ -1,0 +1,3 @@
+<launch>
+    <node pkg='bol2ej1_cpp' type='bol2ej1_cpp_node' name='suscriptor_stage_ej1' output='screen'/>
+</launch>

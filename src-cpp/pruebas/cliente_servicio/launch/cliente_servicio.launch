@@ -1,0 +1,4 @@
+<launch>
+    <node pkg='cliente_servicio' type='cliente_node' name='nodo_cliente_simple' output='screen'/>
+    <node pkg='cliente_servicio' type='servidor_node' name='nodo_servicio_simple' output='screen'/>
+</launch

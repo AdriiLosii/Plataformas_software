@@ -1,0 +1,3 @@
+<launch>
+    <node pkg='bol2ej3_cpp' type='bol2ej3_cpp_node' name='nodo_velocity_ej3' output='screen'/>
+</launch>

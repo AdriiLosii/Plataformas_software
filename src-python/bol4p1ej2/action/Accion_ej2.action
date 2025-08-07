@@ -1,0 +1,9 @@
+#goal
+int32 ciclos_umbral
+---
+#result
+int32 contador_result
+bool exito
+---
+#feedback
+int32 contador

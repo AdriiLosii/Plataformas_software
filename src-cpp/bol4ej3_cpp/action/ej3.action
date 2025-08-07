@@ -1,0 +1,9 @@
+#goal
+int32 tiempo
+float32 velocidad
+---
+#result
+int32 tiempo_efectivo
+---
+#feedback
+float32 dist_prox

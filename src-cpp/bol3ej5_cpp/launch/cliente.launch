@@ -1,0 +1,3 @@
+<launch>
+    <node pkg='bol3ej5_cpp' type='cliente_node' name='nodo_cliente_ej5' output='screen'/>
+</launch>

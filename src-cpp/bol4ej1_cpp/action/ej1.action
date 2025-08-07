@@ -1,0 +1,9 @@
+#goal
+int32 segundos
+---
+#result
+int32 total
+string mensaje
+---
+#feedback
+int32 parcial

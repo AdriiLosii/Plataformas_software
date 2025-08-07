@@ -1,0 +1,4 @@
+<launch>
+    <node pkg='publicador_simple' type='pub_node' name='publicador' output='screen'/>
+    <node pkg='publicador_simple' type='sus_node' name='suscriptor' output='screen'/>
+</launch>

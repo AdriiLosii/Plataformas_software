@@ -1,0 +1,3 @@
+<launch>
+    <node pkg='bol2ej4_cpp' type='ej4_node' name='nodo_joystick_ej4' output='screen'/>
+</launch>

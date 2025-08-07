@@ -1,0 +1,10 @@
+#goal
+int32 tiempo
+---
+#result
+string mensaje
+---
+#feedback
+float32 dist_front
+float32 dist_der
+float32 dist_izq

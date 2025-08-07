@@ -1,0 +1,9 @@
+#goal
+int32 seed
+int32 iterations
+---
+#result
+int32 last_number
+---
+#feedback
+int32 partial_number

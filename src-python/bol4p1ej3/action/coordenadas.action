@@ -1,0 +1,10 @@
+#goal
+float32 dest_x
+float32 dest_y
+---
+#result
+bool resultado
+float32 distancia_objetivo
+---
+#feedback
+float32 distancia_objetivo

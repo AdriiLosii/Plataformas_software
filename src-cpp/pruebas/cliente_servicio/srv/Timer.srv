@@ -1,0 +1,4 @@
+int32 segundos
+---
+string texto
+bool status

@@ -1,0 +1,6 @@
+int32 seed
+int32 iterations
+---
+int32 last_number
+---
+int32 partial_number
